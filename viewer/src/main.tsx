@@ -60,6 +60,8 @@ if (isPosthogActive && posthogToken && posthogHost) {
   }
 
   analyticsClient.register({ surface: 'viewer' })
+  // Clear the legacy persistent attribution value; valid attribution is session-scoped.
+  analyticsClient.unregister('landing_referrer')
 
   if (isInternalHost) {
     analyticsClient.setPersonProperties({ is_internal: true })
@@ -88,12 +90,6 @@ if (isPosthogActive && posthogToken && posthogHost) {
     })
   }
 
-  // In an iframe, document.referrer is the embedding page, not the original
-  // external source. The homepage passes its referrer through this parameter.
-  const landing = homepageParams.get('landing_referrer')
-  if (landing !== null) {
-    analyticsClient.register_once({ landing_referrer: landing })
-  }
 }
 
 const root = document.getElementById('root')!
